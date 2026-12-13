@@ -54,28 +54,20 @@ class WorkspaceController extends Controller
 
     public function updatePlan(Request $request)
     {
-        $planNames = [
-            'free-trial' => 'Free Trial',
-            'starter' => 'Starter',
-            'growth' => 'Growth',
-            'scale' => 'Scale',
-        ];
-
         $planId = (string) $request->input('planId', '');
-        $billing = (string) $request->input('billing', 'annual');
+        $billing = $request->input('billing') === 'monthly' ? 'monthly' : 'annual';
 
-        if (!isset($planNames[$planId])) {
+        if (!array_key_exists($planId, config('plans'))) {
             return response()->json(['error' => 'Paket tidak valid.'], 422);
         }
 
-        $workspace = $this->getOrCreateWorkspace();
-        $workspace->update([
-            'plan_id' => $planId,
-            'plan_name' => $planNames[$planId],
-            'billing' => $planId === 'free-trial' ? 'trial' : ($billing === 'monthly' ? 'monthly' : 'annual'),
-        ]);
+        if ($planId !== 'free-trial') {
+            return response()->json([
+                'checkoutUrl' => route('checkout', ['plan' => $planId, 'billing' => $billing]),
+            ]);
+        }
 
-        return response()->json(['workspace' => $workspace]);
+        return response()->json(['workspace' => $this->getOrCreateWorkspace()]);
     }
 
     public function saveTelegramId(Request $request)

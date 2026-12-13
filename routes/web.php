@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BotApiController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\WorkspaceController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +27,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/workspace/telegram', [WorkspaceController::class, 'saveTelegramId'])->name('workspace.telegram');
     Route::post('/workspace/telegram/disconnect', [WorkspaceController::class, 'disconnectTelegram'])->name('workspace.telegram.disconnect');
     Route::post('/workspace/sheets', [WorkspaceController::class, 'saveSheet'])->name('workspace.sheets');
+
+    // Checkout / Pembayaran
+    Route::get('/checkout', [PaymentController::class, 'show'])->name('checkout');
+    Route::post('/checkout', [PaymentController::class, 'store'])->name('checkout.pay');
+    Route::get('/checkout/receipt/{reference}', [PaymentController::class, 'receipt'])->name('checkout.receipt');
+
     Route::post('/auth/bot-password', [AuthController::class, 'setBotPassword'])->name('auth.bot_password');
 });
 

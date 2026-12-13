@@ -131,7 +131,7 @@ class AuthController extends Controller
         $workspace = $this->ensureWorkspace($user);
         $this->applyPendingPlan($workspace);
 
-        return redirect()->route('home');
+        return redirect($this->applyPendingPlan($workspace) ?? route('home'));
     }
 
     public function logout(Request $request)
@@ -219,27 +219,20 @@ class AuthController extends Controller
         return back()->with('workspace_success', 'Password saved. Use your email and this password when signing into the Telegram bot.');
     }
 
-    private function applyPendingPlan(Workspace $workspace): void
+    private function applyPendingPlan(Workspace $workspace): ?string
     {
         $pending = session()->pull('pending_plan');
-        if (!$pending || empty($pending['plan_id'])) {
-            return;
+        if (!$pending || empty($pending['plan_id']) || $pending['plan_id'] === 'free-trial') {
+            return null;
         }
 
-        $planNames = [
-            'free-trial' => 'Free Trial',
-            'starter' => 'Starter',
-            'growth' => 'Growth',
-            'scale' => 'Scale',
-        ];
-
-        $planId = $pending['plan_id'];
-        if (isset($planNames[$planId])) {
-            $workspace->update([
-                'plan_id' => $planId,
-                'plan_name' => $planNames[$planId],
-                'billing' => $planId === 'free-trial' ? 'trial' : ($pending['billing'] === 'monthly' ? 'monthly' : 'annual'),
-            ]);
+        if (!array_key_exists($pending['plan_id'], config('plans'))) {
+            return null;
         }
+
+        return route('checkout', [
+            'plan' => $pending['plan_id'],
+            'billing' => ($pending['billing'] ?? 'annual') === 'monthly' ? 'monthly' : 'annual',
+        ]);
     }
 }

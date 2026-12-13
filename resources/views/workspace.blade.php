@@ -67,6 +67,48 @@
       </div>
     @endif
 
+    <!-- 0. Plan Status -->
+    @php
+      $planActive = $workspace->isActive();
+      $planEndsAt = $workspace->accessEndsAt();
+    @endphp
+    <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-[0_4px_25px_rgba(0,0,0,0.03)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <div class="w-11 h-11 rounded-full {{ $planActive ? 'bg-[#EBF5ED] text-[#5A7E5E]' : 'bg-rose-50 text-rose-600' }} flex items-center justify-center shrink-0">
+          <i data-lucide="{{ $planActive ? 'badge-check' : 'clock-alert' }}" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-base font-bold text-[#142316]">{{ $workspace->plan_name }} Plan</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full {{ $planActive ? 'bg-[#EBF5ED] text-[#5A7E5E]' : 'bg-rose-50 text-rose-600' }}">
+              {{ $planActive ? 'Active' : 'Expired' }}
+            </span>
+          </div>
+          <div class="text-xs sm:text-sm text-[#6B7280]">
+            @if($planEndsAt)
+              {{ $planActive ? 'Active until' : 'Ended on' }}
+              <span class="font-semibold text-[#142316]">{{ $planEndsAt->format('d M Y') }}</span>
+              @if($planActive)
+                ({{ (int) now()->diffInDays($planEndsAt) }} days left)
+              @else
+                · the Telegram bot is paused until you renew.
+              @endif
+            @else
+              No active period yet · choose a plan to unlock the Telegram bot.
+            @endif
+          </div>
+        </div>
+      </div>
+
+      <a
+        href="{{ route('checkout', $workspace->isTrial() ? [] : ['plan' => $workspace->plan_id, 'billing' => $workspace->billing]) }}"
+        class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full {{ $planActive ? 'border border-gray-200 bg-white hover:bg-gray-50 text-[#142316]' : 'bg-[#142316] hover:bg-[#233926] text-white' }} text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+      >
+        <i data-lucide="credit-card" class="w-4 h-4"></i>
+        <span>{{ $workspace->isTrial() ? 'Upgrade Plan' : 'Renew / Change Plan' }}</span>
+      </a>
+    </div>
+
     <!-- 1. Direct Link to Telegram Bot -->
     <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-[0_4px_25px_rgba(0,0,0,0.03)] space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

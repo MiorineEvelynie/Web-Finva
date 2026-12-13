@@ -34,9 +34,7 @@ class BotApiController extends Controller
     {
         // Free trial aktif sampai trial_ends_at. Paket berbayar dianggap aktif
         // (belum ada sistem pembayaran; nanti diganti status langganan).
-        $active = $workspace->plan_id === 'free-trial'
-            ? $workspace->trial_ends_at !== null && $workspace->trial_ends_at->isFuture()
-            : true;
+        $active = $workspace->isActive();
 
         return [
             'userId' => $workspace->user_id,
@@ -44,6 +42,7 @@ class BotApiController extends Controller
             'planName' => $workspace->plan_name,
             'active' => $active,
             'trialEndsAt' => $workspace->trial_ends_at?->toIso8601String(),
+            'planEndsAt' => $workspace->accessEndsAt()?->toIso8601String(),
             'telegramUserId' => $workspace->telegram_user_id,
             'googleSheetUrl' => $workspace->google_sheet_url,
             'googleSheetName' => $workspace->google_sheet_name,

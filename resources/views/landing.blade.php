@@ -851,6 +851,10 @@
           window.location.href = "{{ route('auth', ['mode' => 'signup']) }}&plan=" + encodeURIComponent(planId) + "&billing=" + encodeURIComponent(billing);
           return;
         }
+        if (!isTrial) {
+          window.location.href = "{{ route('checkout') }}?plan=" + encodeURIComponent(planId) + "&billing=" + encodeURIComponent(billing);
+          return;
+        }
 
         const csrf = document.querySelector('meta[name="csrf-token"]').content;
         try {
