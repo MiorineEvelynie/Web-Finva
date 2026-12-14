@@ -39,3 +39,7 @@ Route::middleware('auth')->group(function () {
 // Bot Telegram API Endpoints (CSRF excluded in bootstrap/app.php)
 Route::post('/api/bot/login', [BotApiController::class, 'login'])->middleware('throttle:bot-login');
 Route::get('/api/workspace/telegram/by-id/{telegramUserId}', [BotApiController::class, 'lookupByTelegramId'])->middleware('throttle:bot-lookup');
+
+// Landing Page
+Route::get('/', [LandingController::class, 'index'])->name('home');
+Route::view('/privacy', 'privacy')->name('privacy');
